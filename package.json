@@ -1,0 +1,19 @@
+{
+  "name": "anonymous-message-wall",
+  "version": "1.0.0",
+  "description": "一个匿名实时留言墙应用",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.6.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["chat", "realtime", "anonymous", "message-board"],
+  "author": ""
+}
