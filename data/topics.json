@@ -1,0 +1,42 @@
+[
+  {
+    "id": "mo6vy1wvhoscr5u8l",
+    "name": "奶茶",
+    "description": "奶茶",
+    "creator": "运维大咖",
+    "creatorId": "u_j38yhc9zg",
+    "createdAt": 1776670840111,
+    "messageCount": 0,
+    "color": "#bbaa86"
+  },
+  {
+    "id": "mo6vy89eje5bkbq4q",
+    "name": "1",
+    "description": "",
+    "creator": "运维大咖",
+    "creatorId": "u_j38yhc9zg",
+    "createdAt": 1776670848338,
+    "messageCount": 0,
+    "color": "#97cc98"
+  },
+  {
+    "id": "mo6vyau4dx92lbb5f",
+    "name": "2",
+    "description": "",
+    "creator": "运维大咖",
+    "creatorId": "u_j38yhc9zg",
+    "createdAt": 1776670851676,
+    "messageCount": 0,
+    "color": "#5eea68"
+  },
+  {
+    "id": "mo6vyd1ix31zkerm8",
+    "name": "3",
+    "description": "",
+    "creator": "运维大咖",
+    "creatorId": "u_j38yhc9zg",
+    "createdAt": 1776670854534,
+    "messageCount": 0,
+    "color": "#9195ad"
+  }
+]

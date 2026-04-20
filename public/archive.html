@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匿名留言墙 - 历史存档</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f1f5f9; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 20px; margin-bottom: 30px; }
+        h1 { color: #818cf8; margin: 0; }
+        .nav-btn { color: #818cf8; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-btn:hover { color: #a78bfa; }
+        .timeline { position: relative; padding-left: 30px; border-left: 2px solid #334155; }
+        .timeline-item { margin-bottom: 30px; position: relative; }
+        .timeline-item::before { content: ''; position: absolute; left: -36px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #818cf8; border: 2px solid #0f172a; }
+        .date-label { font-weight: bold; color: #a78bfa; margin-bottom: 10px; font-size: 18px; }
+        .message-card { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .msg-header { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+        .msg-user { display: flex; align-items: center; gap: 8px; color: #f1f5f9; font-weight: bold; }
+        .avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+        .msg-content { font-size: 15px; line-height: 1.5; word-break: break-word; }
+        .msg-content img { max-width: 100%; border-radius: 6px; margin-top: 10px; }
+        .filter-bar { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; gap: 15px; }
+        .filter-bar input { background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 4px; flex: 1; }
+        .loading { text-align: center; color: #94a3b8; padding: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-archive"></i> 消息存档</h1>
+            <a href="/" class="nav-btn"><i class="fas fa-home"></i> 返回主页</a>
+        </div>
+
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="搜索历史消息..." oninput="debounceSearch()">
+            <input type="date" id="dateInput" onchange="filterByDate()">
+        </div>
+
+        <div id="loading" class="loading"><i class="fas fa-spinner fa-spin"></i> 正在加载数据...</div>
+        <div class="timeline" id="timeline"></div>
+    </div>
+
+    <script>
+        let allMessages = [];
+        let timer;
+
+        // 获取所有消息（包括未隐藏的）
+        fetch('/api/messages?limit=1000')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                allMessages = data.data || data;
+                renderTimeline(allMessages);
+            })
+            .catch(err => {
+                document.getElementById('loading').innerHTML = '加载失败: ' + err.message;
+            });
+
+        function debounceSearch() {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const q = document.getElementById('searchInput').value.toLowerCase();
+                const filtered = allMessages.filter(m => (m.content || '').toLowerCase().includes(q));
+                renderTimeline(filtered);
+            }, 300);
+        }
+
+        function filterByDate() {
+            const dateStr = document.getElementById('dateInput').value;
+            if (!dateStr) {
+                renderTimeline(allMessages);
+                return;
+            }
+            
+            const selectedDate = new Date(dateStr).toDateString();
+            const filtered = allMessages.filter(m => new Date(m.timestamp).toDateString() === selectedDate);
+            renderTimeline(filtered);
+        }
+
+        function renderTimeline(messages) {
+            const container = document.getElementById('timeline');
+            container.innerHTML = '';
+            
+            if (messages.length === 0) {
+                container.innerHTML = '<div style="color: #94a3b8; text-align: center; padding: 20px;">没有找到匹配的消息</div>';
+                return;
+            }
+
+            // 按日期分组
+            const groups = {};
+            messages.forEach(msg => {
+                const date = new Date(msg.timestamp).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+                if (!groups[date]) groups[date] = [];
+                groups[date].push(msg);
+            });
+
+            // 排序日期 (降序)
+            const sortedDates = Object.keys(groups).sort((a, b) => new Date(b) - new Date(a));
+
+            sortedDates.forEach(date => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'timeline-item';
+                
+                let html = `<div class="date-label">${date}</div>`;
+                
+                // 排序消息 (降序)
+                groups[date].sort((a, b) => b.timestamp - a.timestamp).forEach(msg => {
+                    let contentHtml = msg.type === 'image' ? `<img src="${msg.content}" alt="存档图片">` : msg.content;
+                    
+                    html += `
+                        <div class="message-card">
+                            <div class="msg-header">
+                                <div class="msg-user">
+                                    <div class="avatar" style="background: ${msg.user.color}">${msg.user.name.charAt(0)}</div>
+                                    ${msg.user.name}
+                                </div>
+                                <span>${new Date(msg.timestamp).toLocaleTimeString('zh-CN')}</span>
+                            </div>
+                            <div class="msg-content">${contentHtml}</div>
+                        </div>
+                    `;
+                });
+                
+                groupDiv.innerHTML = html;
+                container.appendChild(groupDiv);
+            });
+        }
+    </script>
+</body>
+</html>

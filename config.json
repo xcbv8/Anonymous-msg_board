@@ -1,0 +1,27 @@
+{
+  "server": {
+    "port": 3000,
+    "maxFileSize": 5242880,
+    "messageLimit": 1000,
+    "cleanupInterval": 3600000
+  },
+  "security": {
+    "adminPassword": "123456",
+    "rateLimit": {
+      "windowMs": 60000,
+      "maxRequests": 30
+    },
+    "sensitiveWords": ["敏感词1", "敏感词2", "敏感词3"]
+  },
+  "features": {
+    "imageUpload": true,
+    "emojiSupport": true,
+    "searchEnabled": true,
+    "exportEnabled": true,
+    "archiveEnabled": true
+  },
+  "i18n": {
+    "defaultLanguage": "zh",
+    "supportedLanguages": ["zh", "en"]
+  }
+}

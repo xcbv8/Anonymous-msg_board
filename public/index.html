@@ -3,433 +3,371 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>匿名留言墙</title>
+    <title>匿名实时留言墙 - 增强版</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+            --duration-normal: 300ms;
         }
+
+        [data-theme="dark"] {
+            --primary: #818cf8;
+            --secondary: #a78bfa;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --border: #334155;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color var(--duration-normal) var(--ease-in-out), color var(--duration-normal) var(--ease-in-out); }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--background);
+            color: var(--text-primary);
+            height: 100vh;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
+        /* 头部导航 */
         .header {
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px;
-            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
+            background-color: var(--surface);
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             z-index: 100;
         }
+        .header h1 { font-size: 20px; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .header-actions { display: flex; gap: 15px; }
+        .icon-btn {
+            background: none; border: none; color: var(--text-secondary);
+            font-size: 18px; cursor: pointer; padding: 8px; border-radius: 50%;
+        }
+        .icon-btn:hover { background-color: var(--border); color: var(--primary); }
 
-        .header-content {
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
+        /* 主体布局 */
+        .main-container {
+            display: flex; flex: 1; overflow: hidden;
         }
 
-        .title {
-            font-size: 24px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        /* 左侧面板 */
+        .left-panel {
+            width: 250px; background-color: var(--surface); border-right: 1px solid var(--border);
+            padding: 20px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto;
         }
+        .panel-section h3 { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; }
+        .search-box {
+            display: flex; background: var(--background); border-radius: 8px; padding: 8px 12px; align-items: center;
+        }
+        .search-box input { border: none; background: transparent; outline: none; width: 100%; color: var(--text-primary); margin-left: 8px; }
+        .tags-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag { background: var(--background); color: var(--text-primary); padding: 4px 10px; border-radius: 15px; font-size: 12px; cursor: pointer; position:relative; }
+        .tag:hover { background: var(--border); }
+        .tag.active { background: var(--primary); color: white; }
+        .topic-badge { display:none; }
+        .stats-item { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 20px;
-            color: white;
-            font-size: 14px;
+        /* 中央消息区 */
+        .center-panel {
+            flex: 1; display: flex; flex-direction: column; position: relative; background: var(--background);
         }
-
-        .user-avatar {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: white;
-            font-size: 14px;
+        .messages-list {
+            flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
         }
-
-        .messages-container {
-            flex: 1;
-            max-width: 800px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 20px;
-            overflow-y: auto;
-            padding-bottom: 120px;
+        .message {
+            background: var(--surface); padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            max-width: 80%; display: flex; flex-direction: column; gap: 8px;
+            animation: slideIn 0.3s ease;
         }
-
-        .messages-container::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .messages-container::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-        }
-
-        .messages-container::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 4px;
-        }
-
-        .message-card {
-            background: white;
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 16px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            animation: slideIn 0.3s ease-out;
-            border-left: 4px solid transparent;
-            transition: transform 0.2s ease;
-        }
-
-        .message-card:hover {
-            transform: translateY(-2px);
-        }
+        .message.self { align-self: flex-end; background: var(--primary); color: white; }
+        .message.self .message-time, .message.self .message-name { color: rgba(255,255,255,0.8); }
+        .message-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        .message-user { display: flex; align-items: center; gap: 8px; }
+        .avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 12px; }
+        .message-content { font-size: 14px; line-height: 1.5; word-break: break-word; }
+        .message-content img { max-width: 100%; border-radius: 8px; margin-top: 8px; cursor: pointer; }
+        .message-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 5px; }
+        .message-actions button { background: none; border: none; color: inherit; cursor: pointer; opacity: 0.7; }
+        .message-actions button:hover { opacity: 1; }
+        .message-tags { display: flex; gap: 5px; }
+        .message-tags span { background: rgba(0,0,0,0.1); padding: 2px 6px; border-radius: 10px; font-size: 10px; }
 
         @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .message-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
+        /* 底部输入区 */
+        .input-area {
+            padding: 15px 20px; background: var(--surface); border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;
         }
-
-        .message-user {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .input-toolbar { display: flex; align-items: center; gap: 15px; color: var(--text-secondary); }
+        .input-toolbar i { cursor: pointer; }
+        .input-toolbar i:hover { color: var(--primary); }
+        .input-wrapper { display: flex; gap: 10px; align-items: flex-end; }
+        textarea {
+            flex: 1; border: 1px solid var(--border); border-radius: 20px; padding: 12px 15px; resize: none; background: var(--background); color: var(--text-primary); outline: none; font-family: inherit; max-height: 100px;
         }
+        .send-btn { background: var(--primary); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .send-btn:hover { background: var(--secondary); }
 
-        .message-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: white;
-            font-size: 16px;
+        /* 右侧面板 */
+        .right-panel {
+            width: 250px; background: var(--surface); border-left: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 20px;
         }
+        .profile-card { text-align: center; padding: 20px 0; border-bottom: 1px solid var(--border); }
+        .profile-card .avatar { width: 60px; height: 60px; font-size: 24px; margin: 0 auto 10px; }
+        .profile-card h3 { margin-bottom: 5px; }
+        .profile-card p { font-size: 12px; color: var(--text-secondary); }
+        .action-btn { width: 100%; padding: 10px; background: var(--background); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); cursor: pointer; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .action-btn:hover { background: var(--border); }
 
-        .message-name {
-            font-weight: 600;
-            font-size: 15px;
-            color: #333;
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000;
         }
-
-        .message-time {
-            font-size: 12px;
-            color: #999;
+        .modal {
+            background: var(--surface); padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; color: var(--text-primary);
         }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center; }
+        .modal-title { font-size: 18px; font-weight: bold; }
+        .close-btn { background: none; border: none; font-size: 20px; color: var(--text-secondary); cursor: pointer; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--text-primary); }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; width: 100%; }
 
-        .message-content {
-            font-size: 15px;
-            line-height: 1.6;
-            color: #333;
-            word-wrap: break-word;
-            padding-left: 50px;
+        /* 表情包选择器 */
+        .emoji-picker {
+            position: absolute; bottom: 100%; left: 0; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); display: none;
+            z-index: 50; width: 280px; max-height: 200px; overflow-y: auto;
         }
+        .emoji-picker.show { display: block; }
+        .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+        .emoji-item { cursor: pointer; font-size: 20px; padding: 5px; text-align: center; border-radius: 6px; }
+        .emoji-item:hover { background: var(--border); }
+        
+        /* 设置模态框 */
+        .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .settings-item:last-child { border-bottom: none; }
+        .settings-label { font-size: 14px; color: var(--text-primary); }
+        .settings-desc { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .toggle-switch { position: relative; width: 44px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--border); border-radius: 24px; transition: var(--duration-normal) var(--ease-in-out); }
+        .toggle-slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: var(--duration-normal) var(--ease-in-out); }
+        .toggle-switch input:checked + .toggle-slider { background: var(--primary); }
+        .toggle-switch input:checked + .toggle-slider:before { transform: translateX(20px); }
+        .danger-btn { background: var(--danger); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .danger-btn:hover { opacity: 0.9; }
 
-        .message-footer {
-            display: flex;
-            justify-content: flex-end;
-            padding-left: 50px;
-            margin-top: 10px;
-        }
-
-        .like-btn {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 6px 12px;
-            border: none;
-            background: #f0f0f0;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 13px;
-            color: #666;
-            transition: all 0.2s ease;
-        }
-
-        .like-btn:hover {
-            background: #ffe0e0;
-            color: #ff6b6b;
-        }
-
-        .like-btn.liked {
-            background: #ff6b6b;
-            color: white;
-        }
-
-        .like-btn.liked:hover {
-            background: #ff5252;
-        }
-
-        .input-container {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: white;
-            padding: 20px;
-            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .input-wrapper {
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            gap: 10px;
-            align-items: flex-end;
-        }
-
-        .input-box {
-            flex: 1;
-            position: relative;
-        }
-
-        .message-input {
-            width: 100%;
-            padding: 14px 50px 14px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 25px;
-            font-size: 15px;
-            resize: none;
-            outline: none;
-            transition: border-color 0.2s ease;
-            font-family: inherit;
-            max-height: 100px;
-        }
-
-        .message-input:focus {
-            border-color: #667eea;
-        }
-
-        .char-count {
-            position: absolute;
-            right: 16px;
-            bottom: 12px;
-            font-size: 12px;
-            color: #999;
-        }
-
-        .char-count.warning {
-            color: #ff6b6b;
-        }
-
-        .send-btn {
-            padding: 14px 28px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 25px;
-            color: white;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .send-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .send-btn:active {
-            transform: translateY(0);
-        }
-
-        .status-bar {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            padding: 10px;
-            background: rgba(255, 255, 255, 0.9);
-            font-size: 13px;
-            color: #666;
-        }
-
-        .status-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #4ECDC4;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .empty-state-icon {
-            font-size: 60px;
-            margin-bottom: 20px;
-        }
-
-        .empty-state-text {
-            font-size: 18px;
-        }
-
-        .error-toast {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #ff6b6b;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 25px;
-            font-size: 14px;
-            z-index: 1000;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
-            to { opacity: 1; transform: translateX(-50%) translateY(0); }
-        }
-
-        .loading {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px;
-            color: rgba(255, 255, 255, 0.7);
-        }
-
-        .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-right: 10px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        @media (max-width: 600px) {
-            .header-content {
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .message-content {
-                padding-left: 0;
-            }
-
-            .message-footer {
-                padding-left: 0;
-            }
-
-            .status-bar {
-                flex-wrap: wrap;
-                gap: 15px;
-            }
-
-            .input-wrapper {
-                flex-direction: column;
-            }
-
-            .send-btn {
-                width: 100%;
-            }
+        /* 隐藏文件上传 */
+        #fileInput { display: none; }
+        
+        @media (max-width: 768px) {
+            .left-panel, .right-panel { display: none; }
         }
     </style>
 </head>
 <body>
+    <!-- 头部 -->
     <header class="header">
-        <div class="header-content">
-            <h1 class="title">匿名留言墙</h1>
-            <div class="user-info">
-                <div class="user-avatar" id="userAvatar"></div>
-                <span id="userName">加载中...</span>
-            </div>
+        <h1><i class="fas fa-comment-dots"></i> 匿名留言墙</h1>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggle" title="切换主题"><i class="fas fa-moon"></i></button>
+            <button class="icon-btn" id="langToggle" title="切换语言"><i class="fas fa-language"></i></button>
+            <button class="icon-btn" onclick="openModal('settingsModal')" title="设置"><i class="fas fa-cog"></i></button>
+            <button class="icon-btn" onclick="openModal('adminModal')" title="管理员"><i class="fas fa-shield-alt"></i></button>
         </div>
     </header>
 
-    <div class="status-bar">
-        <div class="status-item">
-            <div class="status-dot"></div>
-            <span>在线人数: <strong id="onlineCount">0</strong></span>
-        </div>
-        <div class="status-item">
-            <span>消息总数: <strong id="messageCount">0</strong></span>
-        </div>
-        <div class="status-item">
-            <span id="currentTime">--:--:--</span>
-        </div>
-    </div>
-
-    <div class="messages-container" id="messagesContainer">
-        <div class="loading">
-            <div class="loading-spinner"></div>
-            <span>加载中...</span>
-        </div>
-    </div>
-
-    <div class="input-container">
-        <div class="input-wrapper">
-            <div class="input-box">
-                <textarea 
-                    class="message-input" 
-                    id="messageInput" 
-                    placeholder="说点什么吧..." 
-                    maxlength="200"
-                    rows="1"
-                ></textarea>
-                <span class="char-count" id="charCount">0/200</span>
+    <div class="main-container">
+        <!-- 左侧面板 -->
+        <aside class="left-panel">
+            <div class="panel-section">
+                <div class="search-box">
+                    <i class="fas fa-search" style="color: var(--text-secondary)"></i>
+                    <input type="text" id="searchInput" placeholder="搜索消息...">
+                </div>
             </div>
-            <button class="send-btn" id="sendBtn">发送</button>
+            
+            <div class="panel-section">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <h3 style="margin:0;" id="topicsTitle">话题</h3>
+                    <button id="createTopicBtn" style="background:var(--primary);color:white;border:none;padding:4px 10px;border-radius:12px;font-size:12px;cursor:pointer;"><i class="fas fa-plus"></i> 新建</button>
+                </div>
+                <div class="tags-cloud" id="topicsList" style="max-height:300px;overflow-y:auto;">
+                    <span class="tag active" data-topic="__general__">💬 大厅</span>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>系统状态</h3>
+                <div class="stats-item"><span>在线人数</span> <strong id="onlineCount">0</strong></div>
+                <div class="stats-item"><span>总消息数</span> <strong id="totalCount">0</strong></div>
+            </div>
+        </aside>
+
+        <!-- 中央消息区 -->
+        <main class="center-panel">
+            <div class="messages-list" id="messagesList">
+                <!-- 消息将通过JS渲染 -->
+            </div>
+            
+            <div class="input-area">
+                <div class="input-toolbar">
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <i class="far fa-smile" title="表情" id="emojiBtn" style="cursor:pointer;"></i>
+                        <div class="emoji-picker" id="emojiPicker">
+                            <div class="emoji-grid" id="emojiGrid"></div>
+                        </div>
+                    </div>
+                    <i class="far fa-image" title="图片" onclick="document.getElementById('fileInput').click()" style="cursor:pointer;"></i>
+                    <i class="fas fa-hashtag" title="标签" onclick="promptTag()" style="cursor:pointer;"></i>
+                    <span id="currentTag" style="font-size: 12px; background: var(--border); padding: 2px 6px; border-radius: 4px; display: none;"></span>
+                    <span id="currentTopicDisplay" style="font-size: 12px; background: var(--primary); color:white; padding: 2px 8px; border-radius: 4px;">💬 大厅</span>
+                    <input type="file" id="fileInput" accept="image/*" onchange="handleImageUpload(event)">
+                </div>
+                <div class="input-wrapper">
+                    <textarea id="messageInput" placeholder="说点什么吧... (Enter发送，Shift+Enter换行)" rows="1"></textarea>
+                    <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 右侧面板 -->
+        <aside class="right-panel">
+            <div class="profile-card">
+                <div class="avatar" id="myAvatar" style="background: var(--primary)">我</div>
+                <h3 id="myName"></h3>
+                <p id="myDesc">自定义您的专属身份</p>
+            </div>
+            <div class="panel-actions">
+                <button class="action-btn" onclick="openModal('profileModal')"><i class="fas fa-user-edit"></i> 修改身份</button>
+                <button class="action-btn" onclick="exportMessages()"><i class="fas fa-download"></i> 导出数据</button>
+                <button class="action-btn" onclick="window.location.href='archive.html'"><i class="fas fa-archive"></i> 查看存档</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 模态框：身份设置 -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">自定义身份</span>
+                <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>昵称</label>
+                <input type="text" id="profileName" maxlength="15">
+            </div>
+            <div class="form-group">
+                <label>专属颜色</label>
+                <input type="color" id="profileColor" style="padding: 0; height: 40px;">
+            </div>
+            <button class="btn-primary" onclick="saveProfile()">保存设置</button>
+        </div>
+    </div>
+
+    <!-- 模态框：创建话题 -->
+    <div class="modal-overlay" id="createTopicModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">创建新话题</span>
+                <button class="close-btn" onclick="closeModal('createTopicModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>话题名称</label>
+                <input type="text" id="topicNameInput" placeholder="例如：技术讨论">
+            </div>
+            <div class="form-group">
+                <label>话题描述（可选）</label>
+                <input type="text" id="topicDescInput" placeholder="简单描述一下话题内容">
+            </div>
+            <button class="btn-primary" onclick="createTopic()">创建话题</button>
+        </div>
+    </div>
+
+    <!-- 模态框：管理员登录 -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">管理员权限</span>
+                <button class="close-btn" onclick="closeModal('adminModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>管理员密码</label>
+                <input type="password" id="adminPassword">
+            </div>
+            <button class="btn-primary" onclick="loginAdmin()">验证</button>
+        </div>
+    </div>
+
+    <!-- 模态框：设置 -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title">设置</span>
+                <button class="close-btn" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-label">消息通知</div>
+                    <div class="settings-desc">收到新消息时显示通知</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="notifToggle" checked onchange="toggleNotifications()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-label">请求通知权限</div>
+                    <div class="settings-desc">允许浏览器发送桌面通知</div>
+                </div>
+                <button class="danger-btn" onclick="requestNotificationPermission()">请求</button>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-label">自动滚动</div>
+                    <div class="settings-desc">新消息到达时自动滚动到底部</div>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="autoScrollToggle" checked onchange="toggleAutoScroll()">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="settings-item">
+                <div>
+                    <div class="settings-label">清除本地数据</div>
+                    <div class="settings-desc">删除所有本地缓存的身份信息</div>
+                </div>
+                <button class="danger-btn" onclick="clearLocalData()">清除</button>
+            </div>
+            <div class="settings-item" style="border-bottom: none;">
+                <div>
+                    <div class="settings-label">版本信息</div>
+                    <div class="settings-desc">匿名留言墙 v1.0.0</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -437,192 +375,643 @@
     <script>
         const socket = io();
         
-        let currentUser = null;
-        let likedMessages = new Set();
-
-        const messagesContainer = document.getElementById('messagesContainer');
-        const messageInput = document.getElementById('messageInput');
-        const charCount = document.getElementById('charCount');
-        const sendBtn = document.getElementById('sendBtn');
-        const userName = document.getElementById('userName');
-        const userAvatar = document.getElementById('userAvatar');
-        const onlineCount = document.getElementById('onlineCount');
-        const messageCount = document.getElementById('messageCount');
-        const currentTime = document.getElementById('currentTime');
-
-        function formatTime(timestamp) {
-            const date = new Date(timestamp);
-            const hours = String(date.getHours()).padStart(2, '0');
-            const minutes = String(date.getMinutes()).padStart(2, '0');
-            const seconds = String(date.getSeconds()).padStart(2, '0');
-            return `${hours}:${minutes}:${seconds}`;
+        const emojis = ["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😌","😍","🥰","😗","😙","😚","😋","😛","😝","😜","🤨","🤓","😎","🥸","🤩","🥳","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😭","😤","😠","😡","🤬","😈","💀","☠️","💩","🤡","👹","👺","👻","👽","👾","🤖","😺","😸","😹","😻","😼","😽","🙀","😿","😾","🙈","🙊","💌","💘","💝","💖","💗","💓","💞","💕","💟","❣️","❤️","🧡","💛","💚","💙","💜","🤎","🖤","🤍","💯","💢","💥","💫","💦","💨","💣","💬","👁️‍🗨️","️","🗯️","💭","👋","🖐️","✋","🖖","🫲","🫴","🤏","🤌","🤞","🤟","🤘","🤙","👈","👆","👇","🖕","👉","👎","🤛","👏","👐","🤝","🤳","🦾","🦿","🦵","🦶","👂","👃","🧠","🫁","🦴","👁️","👄","🐱","🐭","🐹","🐰","🦊","🐼","🐯","🦁","🐷","🐸","🐔","🐦","🐣","🦆","🦉","🐗","🦄","🐛","🐌","🐜","🪳","🕷️","🕸️","🐢","🦎","🦕","🦑","🦞","🐡","🐬","🐋","🐊","🐆","🦓","🦍","🦧","🐘","🦛","🐪","🦒","🦬","🐂","🐎","🐏","🦙","🦌","🐩","🐕‍","🐈","‍⬛","🐓","🦃","🦤","🦚","🦜","🦢","🦩","🕊️","🦝","🦡","🦦","🦥","🐁","🐀","🐿️","🦔","🐉","🎄","🌳","🪵","🌿","🍀","🪴","🍂","🍄","💐","🌹","🌺","🌼","🌸","💮","🪷","🌻","🌝","🌜","🌕","🌗","🌑","🌓","🌙","🌍","🪐","⭐","🌟","✨","⚡","☀️","🌤️","⛅","🌥️","☁️","🌦️","🌧️","🌩️","🌨️","❄️","☃️","🌬️","💧","☔","☂️","🌊","🌫️","🍏","🍎","🍐","🍊","🍋","🍌","🍉","🍇","🍓","🫐","🍈","🍒","🍑","🥭","🥥","🍅","🥑","🥬","🌶️","🥕","🧄","🥔","🥐","🍞","🥨","🥚","🧈","🧇","🥩","🍖","🌭","🍟","🫓","🥙","🌮","🫔","🥘","🥫","🍜","🍛","🍱","🦪","🍙","🍘","🥠","🍢","🍧","🍨","🍦","🧁","🍰","🎂","🍭","🍫","🍪","🥜","🥛","🍼","🫖","☕","🍵","🧃","🥤","🧋","🍶","🍺","🍻","🥂","🍷","🥃","🍸","🧉","🧊","🍴","🥣","🥡","🥢","🏀","⚾","🥎","🏐","🥏","🪀","🏸","🏑","🏏","🥅","🪁","🎣","🥊","🎽","🛹","🛷","🎿","🏂","🪂","🏋️","🤸","🤺","⛹️","🤾","🏇","🕹️","♟️","🎨","🎬","🎤","🎧","🎼","🎹","🥁","🎺","🪕","🎯","🪅","🪆","📲","☎️","📞","📟","📠","🔋","💻","🖥️","🖨️","🖱️","🖲️","💽","💾","💿","🎞️","📷","📹","🔍","💡","🏮","📕","📗","📘","📙","📓","📒","📃","📄","🗞️","💰","💴","💵","💶","💷","💳","✉️","📨","📤","📦","📫","📭","🗳️","✒️","🖌️","🖍️","📝","📁","🗂️","📆","🗓️","📇","📈","📉","📊","📋","📌","📍","📎","🖇️","📏","✂️","🗄️","🗑️","🔒","🔏","🔑","🔨","⛏️","⚒️","🛠️","🗡️","🔫","🪃","🏹","🛡️","🪚","🔧","🔩","🗜️","⚖️","🦯","🔗","⛓️","🪝","⚗️","🧪","🧬","🔭","💉","💊","🩹","🩼","🩺","🩻","🚪","🛗","🪟","🛋️","🪑","🚽","🪠","🚿","🛁","🪤","🪒","🧷","🧺","🧼","🧯","🚬","🪦","⚱️","🗿","🪧","🪄","🏳️","🏴","🚩","️‍🌈","🏳️‍⚧️","🏴‍☠️","🇨🇳","🇸","🇧","🇯🇵","🇰🇷","🇷","🇪","🇮🇹","🇪🇸","🇷🇺","🇳","🇨🇦","🇦🇺","🇲🇽","🇦","🇹🇷","🇿🇦","🇬","🇰🇪","🇹🇭","🇻🇳","🇲🇾","🇭","🇮🇩","🇳🇵","🇵🇰","🇧🇩","🇱🇰","🇲🇲","🇰🇭","🇱🇦","🇰🇵","🇦🇫","🇮🇷","🇮🇶","🇾","🇴","🇶🇦","🇧🇭","🇰🇼","🇯🇴","🇱🇧","🇵🇸","🇮🇱","🇨🇾","🇹🇳","🇲🇦","🇩🇿","🇱🇾","🇪🇭","🇲🇷","🇲🇱","🇧🇫","🇳🇪","🇹🇩","🇨🇫","🇬🇦","🇨🇩","🇲","🇲🇼","🇲🇿","🇸🇿","🇱🇸","🇧🇼","🇺","🇸🇨","🇰🇲","🇲🇻","🇱🇪","🇷🇸","🇰","🇲🇰","🇬🇷","🇧🇾","🇱🇹","🇱🇻","🇪🇪","🇫🇮","🇬🇱","🇵🇱","🇨🇿","🇸🇰","🇦🇹","🇨🇭","🇱🇮","🇱🇺","🇧🇪","🇳🇱","🇮🇪","🇵🇹","🇦🇩","🇨","🇸🇲","🇻🇦","🇲🇪","🇱","🇬🇪","🇦🇲","🇿","🇺🇦","🇰🇿","🇰🇬","🇹🇯","🇧🇹","🇧🇳","🇸🇬","🇵🇭","🇩","🇵🇬","🇸🇧","🇻🇺","🇫🇯","🇳🇨","🇵🇫","🇼🇸","🇰🇮","🇳🇷","🇻","🇫🇲","🇵🇼","🇳🇺","🇹🇰","🇦🇸","🇻🇮","🇦🇮","🇲🇸","🇬🇵","🇲🇶","🇾🇹","🇷🇪","🇹🇫","🇭🇲","🇨🇨","🇨🇽","🇫","🇸🇭","🇦🇨","🇧🇻","🇯","🇶"];
+        
+        const namePrefixes = ['星', '月', '云', '风', '雨', '雪', '雾', '霜', '露', '霞', '暮', '晨', '夜', '光', '影', '梦', '诗', '画', '远', '深', '蓝', '绿', '白', '黑', '红', '黄', '紫', '粉', '苍', '幽', '静', '流', '飞', '游', '漫步', '独行'];
+        const nameSuffixes = ['屿', '川', '海', '岸', '山', '谷', '林', '田', '园', '阁', '楼', '台', '亭', '廊', '桥', '舟', '帆', '雁', '蝶', '萤', '星', '月', '云', '风', '雨', '雪', '雾', '声', '色', '光', '影', '梦', '忆', '思', '念', '语', '歌', '舞', '书', '琴', '棋', '茶', '酒', '花', '草', '树', '叶', '秋', '春', '夏', '冬', '暮', '晨', '夜', '晓', '夕', '间', '里', '外', '中', '上', '下', '前', '后', '左', '右', '涯', '际', '端', '末', '始', '终', '穹', '宙', '宇', '空', '荒', '原', '漠', '沙', '尘', '烟', '岚', '渚', '滩', '滨', '畔', '塘', '渊', '澜', '潮', '浪', '涛', '泓', '溪', '涧', '河', '湖', '海'];
+        
+        const funnyNames = ['摸鱼达人', '熬夜冠军', '外卖仙人', 'DDL战神', '代码搬砖', '产品经理', 'UI设计师', '测试工程狮', '运维大咖', '前台小妹', '保安队长', '保洁阿姨', '快递小哥', '滴滴司机', '外卖骑手', '吃瓜群众', '键盘侠', '网络喷子', '杠精', '柠檬精', '炸鸡侠', '奶茶妹妹', '泡面达人', '熬夜猫头鹰', '早起困难户', '迟到大王', '拖延症晚期', '选择困难症', '社交恐惧症', '手机依赖症', '网购成瘾', '游戏宅', '追剧狂人', '表情包大师', 'P图达人', '滤镜狂魔', '内存不足', '电量焦虑', 'WiFi依赖', '5G冲浪', '流量超标', '信号不好', '视频会议', '在家办公', '996福报', '007战士', '周末加班', '年终奖', '辞职', '跳槽', '裸辞', '摆摊', '开网店', '做直播', '短视频', '网红', '点赞狂魔', '弹幕护体', '充电', '别墅', '学区房', '房贷', '车贷', '花呗', '借呗', '信用卡', '保险', '理赔', '违章', '罚款', '扣分', '年检', '事故', '追尾', '酒驾', '醉驾', '超速', '闯红灯', '违停', '新车', '二手车', '水淹车', '事故车', '改装车', '贴膜', '改色', '洗车', '加油', '停车', '堵车', '摇号', '限行', '绿牌', '共享单车', '电动车', '老年代步车', '僵尸车', '新能源', 'CarPlay', '氛围灯', '低音炮', '导航', 'WiFi', '蓝牙', '内存', '硬盘', '显卡', 'CPU', 'GPU', '主板', '电源', '机箱', '散热', 'RGB', '超频', '跑分', '测评', 'DIY', '装机', 'Windows', 'Mac', 'Linux', 'Android', 'iOS', 'BUG', '闪退', '卡顿', '死机', '蓝屏', '黑屏', 'root', '越狱', '破解', '会员', 'VIP', 'SVIP', '钻石', '黄金', '白银', '青铜', '王者', '星耀', '荣耀', '皇冠', '铂金', '黑铁', '塑料', '水晶', '翡翠', '玉石', '和田', '蜜蜡', '琥珀', '珍珠', '玛瑙', '碧玺', '蓝珀', '血珀', '蜜蜡'];
+        
+        const abstractNames = ['云端旅客', '夜航船', '星空眺望者', '时光渡口', '雾中风景', '蓝色大门', '深海书店', '风中尘埃', '光的角落', '影子戏法', '梦的尽头', '诗与远方', '孤独星球', '温柔宇宙', '彩色沙漠', '透明水滴'];
+        
+        function generateRandomName() {
+            const useFunny = Math.random() > 0.4;
+            if (useFunny && funnyNames.length > 0) {
+                return funnyNames[Math.floor(Math.random() * funnyNames.length)];
+            }
+            const useAbstract = Math.random() > 0.5;
+            if (useAbstract && abstractNames.length > 0) {
+                return abstractNames[Math.floor(Math.random() * abstractNames.length)];
+            }
+            const prefix = namePrefixes[Math.floor(Math.random() * namePrefixes.length)];
+            const suffix = nameSuffixes[Math.floor(Math.random() * nameSuffixes.length)];
+            return prefix + suffix;
         }
-
-        function formatDate(timestamp) {
-            const date = new Date(timestamp);
-            const month = date.getMonth() + 1;
-            const day = date.getDate();
-            return `${month}月${day}日 ${formatTime(timestamp)}`;
+        
+        let currentUser = JSON.parse(localStorage.getItem('wall_user')) || {
+            id: 'u_' + Math.random().toString(36).substr(2, 9),
+            name: generateRandomName(),
+            color: '#' + Math.floor(Math.random()*16777215).toString(16)
+        };
+        
+        if (localStorage.getItem('wall_user')) {
+            currentUser.name = generateRandomName();
         }
+        let currentTopic = '__general__';
+        let selectedTag = '';
+        let isAdmin = false;
+        let adminPass = '';
 
-        function getInitials(name) {
-            return name.slice(-2);
-        }
+        let currentLang = localStorage.getItem('wall_lang') || 'zh';
+        let autoScroll = localStorage.getItem('wall_autoScroll') !== 'false';
+        let notifications = localStorage.getItem('wall_notifications') !== 'false';
+        
+        const translations = {
+            zh: {
+                title: '匿名留言墙 - 增强版',
+                searchPlaceholder: '搜索消息...',
+                hotTags: '话题',
+                all: '全部',
+                mood: '心情',
+                question: '问题',
+                share: '分享',
+                chat: '闲聊',
+                systemStatus: '系统状态',
+                onlineCount: '在线人数',
+                totalMessages: '总消息数',
+                createTopic: '创建话题',
+                topicName: '话题名称',
+                topicNamePlaceholder: '例如：技术讨论',
+                topicDesc: '话题描述（可选）',
+                topicDescPlaceholder: '简单描述一下话题内容',
+                createTopicBtn: '创建话题',
+                topicExists: '话题已存在',
+                topicNameEmpty: '请输入话题名称',
+                messagePlaceholder: '说点什么吧... (Enter发送，Shift+Enter换行)',
+                emoji: '表情',
+                image: '图片',
+                tag: '标签',
+                customIdentity: '自定义身份',
+                nickname: '昵称',
+                color: '专属颜色',
+                save: '保存设置',
+                modifyIdentity: '修改身份',
+                exportData: '导出数据',
+                viewArchive: '查看存档',
+                defaultName: '自定义您的专属身份',
+                adminAuth: '管理员权限',
+                adminPassword: '管理员密码',
+                verify: '验证',
+                settings: '设置',
+                messageNotif: '消息通知',
+                messageNotifDesc: '收到新消息时显示通知',
+                autoScroll: '自动滚动',
+                autoScrollDesc: '新消息到达时自动滚动到底部',
+                clearData: '清除本地数据',
+                clearDataDesc: '删除所有本地缓存的身份信息',
+                clear: '清除',
+                version: '版本信息',
+                versionInfo: '匿名留言墙 v1.0.0',
+                adminMode: '已开启管理员模式（删除按钮可见），请刷新页面或滚动查看',
+                imageTooLarge: '图片大小不能超过 5MB',
+                uploadFailed: '上传失败',
+                confirmDelete: '确定删除此消息？',
+                tagPrompt: '输入标签名称:',
+                newMessageNotif: '新消息',
+                requestNotif: '请求通知权限',
+                requestNotifDesc: '允许浏览器发送桌面通知'
+            },
+            en: {
+                title: 'Anonymous Message Board - Enhanced',
+                searchPlaceholder: 'Search messages...',
+                hotTags: 'Topics',
+                all: 'All',
+                mood: 'Mood',
+                question: 'Question',
+                share: 'Share',
+                chat: 'Chat',
+                systemStatus: 'System Status',
+                onlineCount: 'Online Users',
+                totalMessages: 'Total Messages',
+                createTopic: 'Create Topic',
+                topicName: 'Topic Name',
+                topicNamePlaceholder: 'e.g. Tech Discussion',
+                topicDesc: 'Topic Description (optional)',
+                topicDescPlaceholder: 'Briefly describe the topic',
+                createTopicBtn: 'Create Topic',
+                topicExists: 'Topic already exists',
+                topicNameEmpty: 'Please enter a topic name',
+                messagePlaceholder: 'Say something... (Enter to send, Shift+Enter for new line)',
+                emoji: 'Emoji',
+                image: 'Image',
+                tag: 'Tag',
+                customIdentity: 'Custom Identity',
+                nickname: 'Nickname',
+                color: 'Custom Color',
+                save: 'Save Settings',
+                modifyIdentity: 'Modify Identity',
+                exportData: 'Export Data',
+                viewArchive: 'View Archive',
+                defaultName: 'Customize your unique identity',
+                adminAuth: 'Admin Access',
+                adminPassword: 'Admin Password',
+                verify: 'Verify',
+                settings: 'Settings',
+                messageNotif: 'Message Notifications',
+                messageNotifDesc: 'Show notifications for new messages',
+                autoScroll: 'Auto Scroll',
+                autoScrollDesc: 'Automatically scroll to bottom on new messages',
+                clearData: 'Clear Local Data',
+                clearDataDesc: 'Delete all cached identity information',
+                clear: 'Clear',
+                version: 'Version',
+                versionInfo: 'Anonymous Message Board v1.0.0',
+                adminMode: 'Admin mode enabled (delete buttons visible), please refresh or scroll to see',
+                imageTooLarge: 'Image size must not exceed 5MB',
+                uploadFailed: 'Upload failed',
+                confirmDelete: 'Are you sure to delete this message?',
+                tagPrompt: 'Enter tag name:',
+                newMessageNotif: 'New Message',
+                requestNotif: 'Request Notification Permission',
+                requestNotifDesc: 'Allow browser to send desktop notifications'
+            }
+        };
 
-        function updateTime() {
-            currentTime.textContent = formatTime(Date.now());
-        }
-        setInterval(updateTime, 1000);
-        updateTime();
-
-        function showError(message) {
-            const errorDiv = document.createElement('div');
-            errorDiv.className = 'error-toast';
-            errorDiv.textContent = message;
-            document.body.appendChild(errorDiv);
-            setTimeout(() => errorDiv.remove(), 3000);
-        }
-
-        function createMessageElement(message) {
-            const div = document.createElement('div');
-            div.className = 'message-card';
-            div.style.borderLeftColor = message.user.color;
+        // 初始化
+        function init() {
+            initEmojiPicker();
+            updateProfileUI();
+            applyLanguage();
+            fetchMessages();
+            fetchTopics();
             
-            const isLiked = likedMessages.has(message.id);
+            // 加入默认话题
+            socket.emit('joinTopic', '__general__');
             
-            div.innerHTML = `
-                <div class="message-header">
-                    <div class="message-user">
-                        <div class="message-avatar" style="background-color: ${message.user.color}">
-                            ${getInitials(message.user.name)}
-                        </div>
-                        <span class="message-name">${message.user.name}</span>
-                    </div>
-                    <span class="message-time">${formatDate(message.timestamp)}</span>
-                </div>
-                <div class="message-content">${message.text}</div>
-                <div class="message-footer">
-                    <button class="like-btn ${isLiked ? 'liked' : ''}" data-id="${message.id}">
-                        ♥ <span class="like-count">${message.likes}</span>
-                    </button>
-                </div>
-            `;
+            document.getElementById('notifToggle').checked = notifications;
+            document.getElementById('autoScrollToggle').checked = autoScroll;
             
-            return div;
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') document.body.setAttribute('data-theme', 'dark');
+            
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const isDark = document.body.getAttribute('data-theme') === 'dark';
+                document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+                localStorage.setItem('theme', isDark ? 'light' : 'dark');
+            });
+
+            document.getElementById('langToggle').addEventListener('click', toggleLanguage);
+
+            document.getElementById('emojiBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.getElementById('emojiPicker').classList.toggle('show');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.emoji-picker') && !e.target.closest('#emojiBtn')) {
+                    document.getElementById('emojiPicker').classList.remove('show');
+                }
+            });
+
+            document.getElementById('sendBtn').addEventListener('click', sendTextMessage);
+            document.getElementById('messageInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendTextMessage();
+                }
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                fetchMessages(e.target.value, currentTopic);
+            });
+
+            document.getElementById('createTopicBtn').addEventListener('click', () => {
+                openModal('createTopicModal');
+            });
+
+            // 话题点击
+            document.getElementById('topicsList').addEventListener('click', (e) => {
+                const tagEl = e.target.closest('.tag');
+                if (!tagEl) return;
+                document.querySelectorAll('#topicsList .tag').forEach(t => t.classList.remove('active'));
+                tagEl.classList.add('active');
+                // 清除该话题的未读消息标记
+                const topicName = tagEl.dataset.topic;
+                const badge = document.getElementById('topicBadge_' + topicName);
+                if (badge) {
+                    badge.textContent = '0';
+                    badge.style.display = 'none';
+                }
+                currentTopic = topicName;
+                updateTopicDisplay();
+                fetchMessages(document.getElementById('searchInput').value, currentTopic);
+                // 加入话题房间
+                socket.emit('joinTopic', currentTopic);
+            });
+        }
+
+        function initEmojiPicker() {
+            const grid = document.getElementById('emojiGrid');
+            emojis.forEach(emoji => {
+                const span = document.createElement('span');
+                span.className = 'emoji-item';
+                span.textContent = emoji;
+                span.addEventListener('click', () => {
+                    const input = document.getElementById('messageInput');
+                    input.value += emoji;
+                    input.focus();
+                });
+                grid.appendChild(span);
+            });
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            localStorage.setItem('wall_lang', currentLang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const t = translations[currentLang];
+            document.title = t.title;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.getElementById('topicsTitle').textContent = t.hotTags;
+            document.getElementById('createTopicBtn').innerHTML = `<i class="fas fa-plus"></i> ${t.createTopicBtn}`;
+            document.querySelector('.panel-section:nth-child(3) h3').textContent = t.systemStatus;
+            document.querySelectorAll('.stats-item')[0].querySelector('span').textContent = t.onlineCount;
+            document.querySelectorAll('.stats-item')[1].querySelector('span').textContent = t.totalMessages;
+            document.getElementById('messageInput').placeholder = t.messagePlaceholder;
+            document.getElementById('emojiBtn').title = t.emoji;
+            document.querySelector('.fa-image').parentElement.title = t.image;
+            document.querySelector('.fa-hashtag').parentElement.title = t.tag;
+            document.querySelector('#profileModal .modal-title').textContent = t.customIdentity;
+            document.querySelectorAll('#profileModal .form-group')[0].querySelector('label').textContent = t.nickname;
+            document.querySelectorAll('#profileModal .form-group')[1].querySelector('label').textContent = t.color;
+            document.querySelector('#profileModal .btn-primary').textContent = t.save;
+            document.querySelectorAll('.action-btn')[0].innerHTML = `<i class="fas fa-user-edit"></i> ${t.modifyIdentity}`;
+            document.querySelectorAll('.action-btn')[1].innerHTML = `<i class="fas fa-download"></i> ${t.exportData}`;
+            document.querySelectorAll('.action-btn')[2].innerHTML = `<i class="fas fa-archive"></i> ${t.viewArchive}`;
+            document.querySelector('#adminModal .modal-title').textContent = t.adminAuth;
+            document.querySelectorAll('#adminModal .form-group')[0].querySelector('label').textContent = t.adminPassword;
+            document.querySelector('#adminModal .btn-primary').textContent = t.verify;
+            document.querySelector('#settingsModal .modal-title').textContent = t.settings;
+            document.querySelectorAll('#settingsModal .settings-label')[0].textContent = t.messageNotif;
+            document.querySelectorAll('#settingsModal .settings-desc')[0].textContent = t.messageNotifDesc;
+            document.querySelectorAll('#settingsModal .settings-label')[1].textContent = t.autoScroll;
+            document.querySelectorAll('#settingsModal .settings-desc')[1].textContent = t.autoScrollDesc;
+            document.querySelectorAll('#settingsModal .settings-label')[2].textContent = t.clearData;
+            document.querySelectorAll('#settingsModal .settings-desc')[2].textContent = t.clearDataDesc;
+            document.querySelectorAll('#settingsModal .danger-btn')[0].textContent = t.clear;
+            document.querySelectorAll('#settingsModal .settings-label')[3].textContent = t.version;
+            document.querySelectorAll('#settingsModal .settings-desc')[3].textContent = t.versionInfo;
+            document.querySelectorAll('#settingsModal .settings-label')[4].textContent = t.requestNotif;
+            document.querySelectorAll('#settingsModal .settings-desc')[4].textContent = t.requestNotifDesc;
+            document.querySelector('#createTopicModal .modal-title').textContent = t.createTopic;
+            document.querySelectorAll('#createTopicModal .form-group')[0].querySelector('label').textContent = t.topicName;
+            document.getElementById('topicNameInput').placeholder = t.topicNamePlaceholder;
+            document.querySelectorAll('#createTopicModal .form-group')[1].querySelector('label').textContent = t.topicDesc;
+            document.getElementById('topicDescInput').placeholder = t.topicDescPlaceholder;
+            document.querySelector('#createTopicModal .btn-primary').textContent = t.createTopicBtn;
+        }
+
+        function toggleNotifications() {
+            notifications = document.getElementById('notifToggle').checked;
+            localStorage.setItem('wall_notifications', notifications);
+        }
+
+        function toggleAutoScroll() {
+            autoScroll = document.getElementById('autoScrollToggle').checked;
+            localStorage.setItem('wall_autoScroll', autoScroll);
+        }
+
+        function clearLocalData() {
+            if (confirm(currentLang === 'zh' ? '确定要清除所有本地数据吗？' : 'Are you sure to clear all local data?')) {
+                localStorage.removeItem('wall_user');
+                localStorage.removeItem('wall_lang');
+                localStorage.removeItem('theme');
+                location.reload();
+            }
+        }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        alert(currentLang === 'zh' ? '通知权限已开启' : 'Notification permission granted');
+                    } else {
+                        alert(currentLang === 'zh' ? '通知权限被拒绝' : 'Notification permission denied');
+                    }
+                });
+            } else {
+                alert(currentLang === 'zh' ? '浏览器不支持通知' : 'Browser does not support notifications');
+            }
+        }
+
+        // 话题功能
+        function fetchTopics() {
+            fetch('/api/topics')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.data) {
+                        renderTopics(data.data);
+                    }
+                })
+                .catch(err => console.error('获取话题列表失败', err));
+        }
+
+        function renderTopics(topicList) {
+            const container = document.getElementById('topicsList');
+            container.innerHTML = '<span class="tag' + (currentTopic === '__general__' ? ' active' : '') + '" data-topic="__general__">💬 大厅</span>';
+            topicList.forEach(topic => {
+                const span = document.createElement('span');
+                span.className = 'tag' + (currentTopic === topic.name ? ' active' : '');
+                span.dataset.topic = topic.name;
+                span.style.borderLeft = '3px solid ' + topic.color;
+                span.innerHTML = `${topic.name} <span style="font-size:10px;opacity:0.7">(${topic.messageCount || 0})</span><span id="topicBadge_${topic.name}" class="topic-badge" style="display:none;background:#ff4757;color:white;font-size:10px;padding:1px 5px;border-radius:10px;margin-left:4px;">0</span>`;
+                container.appendChild(span);
+            });
+        }
+
+        function updateTopicDisplay() {
+            const display = document.getElementById('currentTopicDisplay');
+            if (currentTopic === '__general__') {
+                display.textContent = '💬 大厅';
+            } else {
+                display.textContent = '# ' + currentTopic;
+            }
+        }
+
+        function createTopic() {
+            const t = translations[currentLang];
+            const name = document.getElementById('topicNameInput').value.trim();
+            const desc = document.getElementById('topicDescInput').value.trim();
+            if (!name) {
+                alert(t.topicNameEmpty);
+                return;
+            }
+            fetch('/api/topics', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: name,
+                    description: desc,
+                    creator: currentUser.name,
+                    creatorId: currentUser.id
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal('createTopicModal');
+                    document.getElementById('topicNameInput').value = '';
+                    document.getElementById('topicDescInput').value = '';
+                    fetchTopics();
+                    // 自动切换到新创建的话题
+                    currentTopic = name;
+                    updateTopicDisplay();
+                    fetchMessages(document.getElementById('searchInput').value, currentTopic);
+                    socket.emit('joinTopic', currentTopic);
+                } else {
+                    alert(data.error || (currentLang === 'zh' ? '创建失败' : 'Failed to create'));
+                }
+            })
+            .catch(err => {
+                alert(currentLang === 'zh' ? '创建话题失败' : 'Failed to create topic');
+                console.error(err);
+            });
+        }
+
+        function updateProfileUI() {
+            document.getElementById('myName').innerText = currentUser.name;
+            document.getElementById('myAvatar').innerText = currentUser.name.charAt(0);
+            document.getElementById('myAvatar').style.backgroundColor = currentUser.color;
+            document.getElementById('myDesc').innerText = translations[currentLang].defaultName;
+            
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileColor').value = currentUser.color;
+            
+            localStorage.setItem('wall_user', JSON.stringify(currentUser));
+        }
+
+        // 获取消息
+        async function fetchMessages(query = '', topic = '__general__') {
+            let url = `/api/messages?limit=100&topic=${encodeURIComponent(topic)}`;
+            if (query) {
+                url = `/api/search?q=${encodeURIComponent(query)}&topic=${encodeURIComponent(topic)}`;
+            }
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                renderMessages(data.data || data);
+            } catch (err) {
+                console.error('Fetch messages error:', err);
+            }
         }
 
         function renderMessages(messages) {
-            if (messages.length === 0) {
-                messagesContainer.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-state-icon">💬</div>
-                        <div class="empty-state-text">还没有消息，快来发表第一条留言吧！</div>
+            const list = document.getElementById('messagesList');
+            list.innerHTML = '';
+            messages.reverse().forEach(msg => {
+                list.appendChild(createMessageEl(msg));
+            });
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function createMessageEl(msg) {
+            const div = document.createElement('div');
+            const isSelf = msg.user.id === currentUser.id;
+            div.className = `message ${isSelf ? 'self' : ''}`;
+            div.id = `msg_${msg.id}`;
+            
+            let contentHtml = msg.type === 'image' 
+                ? `<img src="${msg.content}" alt="image" onclick="window.open('${msg.content}')">`
+                : msg.content;
+
+            let topicHtml = msg.topic && msg.topic !== '__general__' 
+                ? `<span style="font-size:11px;color:var(--primary);margin-right:6px;"># ${msg.topic}</span>` : '';
+            let tagsHtml = msg.tags && msg.tags.length > 0 
+                ? `<div class="message-tags">${msg.tags.map(t => `<span>#${t}</span>`).join('')}</div>` : '';
+
+            let deleteBtn = isAdmin ? `<button onclick="deleteMessage('${msg.id}')"><i class="fas fa-trash"></i></button>` : '';
+
+            div.innerHTML = `
+                <div class="message-header">
+                    <div class="message-user">
+                        <div class="avatar" style="background: ${msg.user.color}">${msg.user.name.charAt(0)}</div>
+                        <span class="message-name">${topicHtml}${msg.user.name}</span>
                     </div>
-                `;
+                    <span class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                </div>
+                <div class="message-content">${contentHtml}</div>
+                ${tagsHtml}
+                <div class="message-footer">
+                    <div class="message-actions">
+                        <button onclick="likeMessage('${msg.id}')"><i class="fas fa-heart"></i> <span id="like_${msg.id}">${msg.likes}</span></button>
+                        ${deleteBtn}
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        // 发送文本
+        function sendTextMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const payload = {
+                type: 'text',
+                content: text,
+                user: currentUser,
+                topic: currentTopic,
+                tags: selectedTag ? [selectedTag] : []
+            };
+
+            socket.emit('sendMessage', payload);
+            input.value = '';
+            selectedTag = '';
+            document.getElementById('currentTag').style.display = 'none';
+        }
+
+        // 图片上传
+        async function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert(translations[currentLang].imageTooLarge);
                 return;
             }
-            
-            messagesContainer.innerHTML = '';
-            messages.forEach(msg => {
-                messagesContainer.appendChild(createMessageElement(msg));
-            });
-            messageCount.textContent = messages.length;
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.url) {
+                    socket.emit('sendMessage', {
+                        type: 'image',
+                        content: data.url,
+                        user: currentUser,
+                        topic: currentTopic,
+                        tags: selectedTag ? [selectedTag] : []
+                    });
+                } else {
+                    alert(data.error || translations[currentLang].uploadFailed);
+                }
+            } catch (err) {
+                console.error('Upload error', err);
+            }
+            e.target.value = '';
         }
 
-        socket.on('init', (data) => {
-            currentUser = data.user;
-            userName.textContent = currentUser.name;
-            userAvatar.style.backgroundColor = currentUser.color;
-            userAvatar.textContent = getInitials(currentUser.name);
-            
-            renderMessages(data.messages);
-        });
-
-        socket.on('newMessage', (message) => {
-            const existingMessages = messagesContainer.querySelectorAll('.message-card');
-            
-            if (existingMessages.length === 0) {
-                messagesContainer.innerHTML = '';
+        // Socket 监听
+        socket.on('newMessage', (msg) => {
+            // 如果不在该话题，不显示消息
+            if (msg.topic && msg.topic !== currentTopic) {
+                // 显示话题通知
+                showTopicNotification(msg);
+                return;
+            }
+            const list = document.getElementById('messagesList');
+            list.appendChild(createMessageEl(msg));
+            if (autoScroll) {
+                list.scrollTop = list.scrollHeight;
             }
             
-            const messageElement = createMessageElement(message);
-            messagesContainer.insertBefore(messageElement, messagesContainer.firstChild);
-            
-            messageCount.textContent = parseInt(messageCount.textContent) + 1;
-        });
-
-        socket.on('messageLiked', (data) => {
-            const likeBtn = document.querySelector(`[data-id="${data.messageId}"]`);
-            if (likeBtn) {
-                likeBtn.querySelector('.like-count').textContent = data.likes;
-            }
-        });
-
-        socket.on('userJoined', (data) => {
-            console.log('新用户加入:', data.user.name);
-        });
-
-        socket.on('sendError', (data) => {
-            showError(data.message);
-        });
-
-        socket.on('rateLimitError', (data) => {
-            showError(data.message);
-        });
-
-        socket.on('connect', () => {
-            console.log('Connected to server');
-        });
-
-        socket.on('disconnect', () => {
-            showError('连接已断开，正在重新连接...');
-        });
-
-        messageInput.addEventListener('input', () => {
-            const length = messageInput.value.length;
-            charCount.textContent = `${length}/200`;
-            
-            if (length >= 180) {
-                charCount.classList.add('warning');
-            } else {
-                charCount.classList.remove('warning');
-            }
-            
-            messageInput.style.height = 'auto';
-            messageInput.style.height = messageInput.scrollHeight + 'px';
-        });
-
-        function sendMessage() {
-            const text = messageInput.value.trim();
-            if (text) {
-                socket.emit('sendMessage', { text: text });
-                messageInput.value = '';
-                charCount.textContent = '0/200';
-                charCount.classList.remove('warning');
-                messageInput.style.height = 'auto';
-            }
-        }
-
-        sendBtn.addEventListener('click', sendMessage);
-
-        messageInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
-        });
-
-        messagesContainer.addEventListener('click', (e) => {
-            const likeBtn = e.target.closest('.like-btn');
-            if (likeBtn) {
-                const messageId = likeBtn.dataset.id;
-                if (!likedMessages.has(messageId)) {
-                    likedMessages.add(messageId);
-                    likeBtn.classList.add('liked');
-                    socket.emit('likeMessage', { messageId: messageId });
+            if (notifications && document.hidden) {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(`话题 #${msg.topic || '大厅'} 新消息`, {
+                        body: msg.content,
+                        icon: '/favicon.ico'
+                    });
                 }
             }
+            
+            const total = document.getElementById('totalCount');
+            total.innerText = parseInt(total.innerText) + 1;
         });
+
+        socket.on('topicsUpdate', (topicList) => {
+            renderTopics(topicList);
+        });
+
+        function showTopicNotification(msg) {
+            const topicName = msg.topic;
+            if (!topicName) return;
+            const msgCount = document.getElementById('topicBadge_' + topicName);
+            if (msgCount) {
+                let count = parseInt(msgCount.textContent || '0') + 1;
+                msgCount.textContent = count;
+                msgCount.style.display = 'inline';
+            }
+        }
+
+        socket.on('messageLiked', (data) => {
+            const likeSpan = document.getElementById(`like_${data.id}`);
+            if (likeSpan) likeSpan.innerText = data.likes;
+        });
+
+        socket.on('statsUpdate', (data) => {
+            document.getElementById('onlineCount').innerText = data.activeUsers;
+        });
+
+        socket.on('messageDeleted', (id) => {
+            const msgEl = document.getElementById(`msg_${id}`);
+            if (msgEl) msgEl.remove();
+        });
+
+        socket.on('error', (data) => alert(data.message));
+
+        // 交互功能
+        function promptTag() {
+            const tag = prompt(translations[currentLang].tagPrompt);
+            if (tag) {
+                selectedTag = tag;
+                const tagEl = document.getElementById('currentTag');
+                tagEl.innerText = '#' + tag;
+                tagEl.style.display = 'inline-block';
+            }
+        }
+
+        function likeMessage(id) {
+            socket.emit('likeMessage', id);
+        }
+
+        async function deleteMessage(id) {
+            if (!confirm(translations[currentLang].confirmDelete)) return;
+            try {
+                const res = await fetch(`/api/messages/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'x-admin-password': adminPass }
+                });
+                const data = await res.json();
+                if (!data.success) alert(data.error);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // 模态框操作
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function saveProfile() {
+            currentUser.name = document.getElementById('profileName').value || generateRandomName();
+            currentUser.color = document.getElementById('profileColor').value;
+            updateProfileUI();
+            closeModal('profileModal');
+        }
+
+        function loginAdmin() {
+            adminPass = document.getElementById('adminPassword').value;
+            isAdmin = true; // 简化处理，实际应发请求验证
+            closeModal('adminModal');
+            alert('已开启管理员模式（删除按钮可见），请刷新页面或滚动查看');
+            fetchMessages(); // 重新渲染以显示删除按钮
+        }
+
+        function exportMessages() {
+            window.open('/api/export?token=' + encodeURIComponent(adminPass), '_blank');
+        }
+
+        // 启动
+        window.onload = init;
     </script>
 </body>
 </html>
