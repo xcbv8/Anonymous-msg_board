@@ -22,8 +22,21 @@
         .avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; }
         .msg-content { font-size: 15px; line-height: 1.5; word-break: break-word; }
         .msg-content img { max-width: 100%; border-radius: 6px; margin-top: 10px; }
-        .filter-bar { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; gap: 15px; }
-        .filter-bar input { background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 4px; flex: 1; }
+        .filter-bar { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; }
+        .filter-bar input { background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 4px; flex: 1; min-width: 150px; }
+        .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .quick-filter { background: #0f172a; border: 1px solid #334155; color: #94a3b8; padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .quick-filter:hover { border-color: #818cf8; color: #818cf8; }
+        .quick-filter.active { background: #818cf8; border-color: #818cf8; color: white; }
+        .custom-date-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
+        .custom-date-wrap input[type="date"] { 
+            background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 4px; 
+        }
+        .custom-date-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        .custom-date-wrap label { color: #94a3b8; font-size: 13px; white-space: nowrap; }
         .loading { text-align: center; color: #94a3b8; padding: 40px; }
     </style>
 </head>
@@ -36,7 +49,19 @@
 
         <div class="filter-bar">
             <input type="text" id="searchInput" placeholder="搜索历史消息..." oninput="debounceSearch()">
-            <input type="date" id="dateInput" onchange="filterByDate()">
+            <div class="filter-group">
+                <button class="quick-filter active" data-range="all" onclick="setQuickFilter(this)">全部</button>
+                <button class="quick-filter" data-range="today" onclick="setQuickFilter(this)">今天</button>
+                <button class="quick-filter" data-range="yesterday" onclick="setQuickFilter(this)">昨天</button>
+                <button class="quick-filter" data-range="7days" onclick="setQuickFilter(this)">最近7天</button>
+                <button class="quick-filter" data-range="30days" onclick="setQuickFilter(this)">最近30天</button>
+                <button class="quick-filter" data-range="thisMonth" onclick="setQuickFilter(this)">本月</button>
+                <button class="quick-filter" data-range="lastMonth" onclick="setQuickFilter(this)">上月</button>
+            </div>
+            <div class="custom-date-wrap">
+                <label>📅 自定义</label>
+                <input type="date" id="dateInput" onchange="filterByDate()">
+            </div>
         </div>
 
         <div id="loading" class="loading"><i class="fas fa-spinner fa-spin"></i> 正在加载数据...</div>
@@ -46,8 +71,8 @@
     <script>
         let allMessages = [];
         let timer;
+        let currentFilter = { type: 'all', search: '', date: '' };
 
-        // 获取所有消息（包括未隐藏的）
         fetch('/api/messages?limit=1000')
             .then(res => res.json())
             .then(data => {
@@ -62,21 +87,77 @@
         function debounceSearch() {
             clearTimeout(timer);
             timer = setTimeout(() => {
-                const q = document.getElementById('searchInput').value.toLowerCase();
-                const filtered = allMessages.filter(m => (m.content || '').toLowerCase().includes(q));
-                renderTimeline(filtered);
+                currentFilter.search = document.getElementById('searchInput').value.toLowerCase();
+                applyFilters();
             }, 300);
+        }
+
+        function setQuickFilter(btn) {
+            document.querySelectorAll('.quick-filter').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter.type = btn.dataset.range;
+            currentFilter.date = '';
+            document.getElementById('dateInput').value = '';
+            applyFilters();
         }
 
         function filterByDate() {
             const dateStr = document.getElementById('dateInput').value;
-            if (!dateStr) {
-                renderTimeline(allMessages);
-                return;
+            document.querySelectorAll('.quick-filter').forEach(b => b.classList.remove('active'));
+            if (dateStr) {
+                currentFilter.type = 'custom';
+                currentFilter.date = dateStr;
+            } else {
+                currentFilter.type = 'all';
+                currentFilter.date = '';
             }
-            
-            const selectedDate = new Date(dateStr).toDateString();
-            const filtered = allMessages.filter(m => new Date(m.timestamp).toDateString() === selectedDate);
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let filtered = allMessages;
+
+            // 搜索过滤
+            if (currentFilter.search) {
+                filtered = filtered.filter(m => (m.content || '').toLowerCase().includes(currentFilter.search));
+            }
+
+            // 日期范围过滤
+            if (currentFilter.type === 'custom' && currentFilter.date) {
+                const selectedDate = new Date(currentFilter.date);
+                selectedDate.setHours(0, 0, 0, 0);
+                const nextDate = new Date(selectedDate);
+                nextDate.setDate(nextDate.getDate() + 1);
+                filtered = filtered.filter(m => {
+                    const msgDate = new Date(m.timestamp);
+                    return msgDate >= selectedDate && msgDate < nextDate;
+                });
+            } else if (currentFilter.type !== 'all') {
+                const now = new Date();
+                let start, end = new Date(now);
+
+                if (currentFilter.type === 'today') {
+                    start = new Date(now); start.setHours(0, 0, 0, 0);
+                } else if (currentFilter.type === 'yesterday') {
+                    start = new Date(now); start.setDate(start.getDate() - 1); start.setHours(0, 0, 0, 0);
+                    end = new Date(now); end.setHours(0, 0, 0, 0);
+                } else if (currentFilter.type === '7days') {
+                    start = new Date(now); start.setDate(start.getDate() - 7); start.setHours(0, 0, 0, 0);
+                } else if (currentFilter.type === '30days') {
+                    start = new Date(now); start.setDate(start.getDate() - 30); start.setHours(0, 0, 0, 0);
+                } else if (currentFilter.type === 'thisMonth') {
+                    start = new Date(now.getFullYear(), now.getMonth(), 1); start.setHours(0, 0, 0, 0);
+                } else if (currentFilter.type === 'lastMonth') {
+                    start = new Date(now.getFullYear(), now.getMonth() - 1, 1); start.setHours(0, 0, 0, 0);
+                    end = new Date(now.getFullYear(), now.getMonth(), 1); end.setHours(0, 0, 0, 0);
+                }
+
+                filtered = filtered.filter(m => {
+                    const msgDate = new Date(m.timestamp);
+                    return msgDate >= start && msgDate < end;
+                });
+            }
+
             renderTimeline(filtered);
         }
 
