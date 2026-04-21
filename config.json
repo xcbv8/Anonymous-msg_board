@@ -1,6 +1,6 @@
 {
   "server": {
-    "port": 3000,
+    "port": 3109,
     "maxFileSize": 5242880,
     "messageLimit": 1000,
     "cleanupInterval": 3600000

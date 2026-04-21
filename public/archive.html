@@ -3,48 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>匿名留言墙 - 历史存档</title>
+    <title>匿名实时聊天室 - 历史存档</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f1f5f9; margin: 0; padding: 20px; }
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --primary: #667eea;
+            --primary-light: #a78bfa;
+            --card-bg: #ffffff;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            --timeline-line: #e2e8f0;
+            --timeline-dot: #667eea;
+            --filter-bg: #ffffff;
+            --quick-filter-bg: #f1f5f9;
+            --quick-filter-text: #64748b;
+            --date-label: #6366f1;
+        }
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --primary: #818cf8;
+            --primary-light: #a78bfa;
+            --card-bg: #1e293b;
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            --timeline-line: #334155;
+            --timeline-dot: #818cf8;
+            --filter-bg: #1e293b;
+            --quick-filter-bg: #0f172a;
+            --quick-filter-text: #94a3b8;
+            --date-label: #a78bfa;
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; transition: background 0.3s, color 0.3s; }
         .container { max-width: 800px; margin: 0 auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 20px; margin-bottom: 30px; }
-        h1 { color: #818cf8; margin: 0; }
-        .nav-btn { color: #818cf8; text-decoration: none; display: flex; align-items: center; gap: 8px; }
-        .nav-btn:hover { color: #a78bfa; }
-        .timeline { position: relative; padding-left: 30px; border-left: 2px solid #334155; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 30px; }
+        h1 { color: var(--primary); margin: 0; }
+        .nav-btn { color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-btn:hover { color: var(--primary-light); }
+        .theme-toggle { background: none; border: none; color: var(--text-secondary); font-size: 20px; cursor: pointer; padding: 8px; border-radius: 50%; }
+        .theme-toggle:hover { color: var(--primary); background: var(--quick-filter-bg); }
+        .timeline { position: relative; padding-left: 30px; border-left: 2px solid var(--timeline-line); }
         .timeline-item { margin-bottom: 30px; position: relative; }
-        .timeline-item::before { content: ''; position: absolute; left: -36px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: #818cf8; border: 2px solid #0f172a; }
-        .date-label { font-weight: bold; color: #a78bfa; margin-bottom: 10px; font-size: 18px; }
-        .message-card { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        .msg-header { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
-        .msg-user { display: flex; align-items: center; gap: 8px; color: #f1f5f9; font-weight: bold; }
-        .avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+        .timeline-item::before { content: ''; position: absolute; left: -36px; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--timeline-dot); border: 2px solid var(--bg); }
+        .date-label { font-weight: bold; color: var(--date-label); margin-bottom: 10px; font-size: 18px; }
+        .message-card { background: var(--card-bg); padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: var(--card-shadow); border: 1px solid var(--border); }
+        .msg-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+        .msg-user { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: bold; }
+        .avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; }
         .msg-content { font-size: 15px; line-height: 1.5; word-break: break-word; }
         .msg-content img { max-width: 100%; border-radius: 6px; margin-top: 10px; }
-        .filter-bar { background: #1e293b; padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; }
-        .filter-bar input { background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 4px; flex: 1; min-width: 150px; }
+        .filter-bar { background: var(--filter-bg); padding: 15px; border-radius: 8px; margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; border: 1px solid var(--border); }
+        .filter-bar input { background: var(--quick-filter-bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 4px; flex: 1; min-width: 150px; }
         .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
-        .quick-filter { background: #0f172a; border: 1px solid #334155; color: #94a3b8; padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
-        .quick-filter:hover { border-color: #818cf8; color: #818cf8; }
-        .quick-filter.active { background: #818cf8; border-color: #818cf8; color: white; }
+        .quick-filter { background: var(--quick-filter-bg); border: 1px solid var(--border); color: var(--quick-filter-text); padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .quick-filter:hover { border-color: var(--primary); color: var(--primary); }
+        .quick-filter.active { background: var(--primary); border-color: var(--primary); color: white; }
         .custom-date-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
-        .custom-date-wrap input[type="date"] { 
-            background: #0f172a; border: 1px solid #334155; color: white; padding: 8px 12px; border-radius: 4px; 
+        .custom-date-wrap input[type="date"] {
+            background: var(--quick-filter-bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 4px;
         }
         .custom-date-wrap input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
             cursor: pointer;
         }
-        .custom-date-wrap label { color: #94a3b8; font-size: 13px; white-space: nowrap; }
-        .loading { text-align: center; color: #94a3b8; padding: 40px; }
+        [data-theme="dark"] .custom-date-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+        .custom-date-wrap label { color: var(--text-secondary); font-size: 13px; white-space: nowrap; }
+        .loading { text-align: center; color: var(--text-secondary); padding: 40px; }
+        .empty-msg { color: var(--text-secondary); text-align: center; padding: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1><i class="fas fa-archive"></i> 消息存档</h1>
-            <a href="/" class="nav-btn"><i class="fas fa-home"></i> 返回主页</a>
+            <div style="display:flex;align-items:center;gap:15px;">
+                <button class="theme-toggle" id="themeToggle" title="切换主题"><i class="fas fa-moon"></i></button>
+                <a href="/" class="nav-btn"><i class="fas fa-home"></i> 返回主页</a>
+            </div>
         </div>
 
         <div class="filter-bar">
@@ -69,6 +112,23 @@
     </div>
 
     <script>
+        // 主题切换
+        function applyTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            const icon = document.querySelector('#themeToggle i');
+            icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        applyTheme();
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const current = document.body.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.body.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            document.querySelector('#themeToggle i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
         let allMessages = [];
         let timer;
         let currentFilter = { type: 'all', search: '', date: '' };
@@ -117,12 +177,10 @@
         function applyFilters() {
             let filtered = allMessages;
 
-            // 搜索过滤
             if (currentFilter.search) {
                 filtered = filtered.filter(m => (m.content || '').toLowerCase().includes(currentFilter.search));
             }
 
-            // 日期范围过滤
             if (currentFilter.type === 'custom' && currentFilter.date) {
                 const selectedDate = new Date(currentFilter.date);
                 selectedDate.setHours(0, 0, 0, 0);
@@ -166,11 +224,10 @@
             container.innerHTML = '';
             
             if (messages.length === 0) {
-                container.innerHTML = '<div style="color: #94a3b8; text-align: center; padding: 20px;">没有找到匹配的消息</div>';
+                container.innerHTML = '<div class="empty-msg">没有找到匹配的消息</div>';
                 return;
             }
 
-            // 按日期分组
             const groups = {};
             messages.forEach(msg => {
                 const date = new Date(msg.timestamp).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -178,7 +235,6 @@
                 groups[date].push(msg);
             });
 
-            // 排序日期 (降序)
             const sortedDates = Object.keys(groups).sort((a, b) => new Date(b) - new Date(a));
 
             sortedDates.forEach(date => {
@@ -187,7 +243,6 @@
                 
                 let html = `<div class="date-label">${date}</div>`;
                 
-                // 排序消息 (降序)
                 groups[date].sort((a, b) => b.timestamp - a.timestamp).forEach(msg => {
                     let contentHtml = msg.type === 'image' ? `<img src="${msg.content}" alt="存档图片">` : msg.content;
                     
@@ -195,7 +250,7 @@
                         <div class="message-card">
                             <div class="msg-header">
                                 <div class="msg-user">
-                                    <div class="avatar" style="background: ${msg.user.color}">${msg.user.name.charAt(0)}</div>
+                                    <div class="avatar" style="background: ${msg.user.color}">${msg.user.avatar || msg.user.name.charAt(0)}</div>
                                     ${msg.user.name}
                                 </div>
                                 <span>${new Date(msg.timestamp).toLocaleTimeString('zh-CN')}</span>

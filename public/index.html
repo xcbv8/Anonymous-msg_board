@@ -92,22 +92,99 @@
             flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;
         }
         .message {
-            background: var(--surface); padding: 15px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            max-width: 80%; display: flex; flex-direction: column; gap: 8px;
+            display: flex; align-items: flex-start; gap: 10px;
             animation: slideIn 0.3s ease;
+            margin-bottom: 20px;
         }
-        .message.self { align-self: flex-end; background: var(--primary); color: white; }
-        .message.self .message-time, .message.self .message-name { color: rgba(255,255,255,0.8); }
-        .message-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-        .message-user { display: flex; align-items: center; gap: 8px; }
-        .avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; font-size: 12px; }
-        .message-content { font-size: 14px; line-height: 1.5; word-break: break-word; }
-        .message-content img { max-width: 100%; border-radius: 8px; margin-top: 8px; cursor: pointer; }
-        .message-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 5px; }
-        .message-actions button { background: none; border: none; color: inherit; cursor: pointer; opacity: 0.7; }
-        .message-actions button:hover { opacity: 1; }
-        .message-tags { display: flex; gap: 5px; }
-        .message-tags span { background: rgba(0,0,0,0.1); padding: 2px 6px; border-radius: 10px; font-size: 10px; }
+        .message .avatar-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            width: 50px; flex-shrink: 0;
+        }
+        .message .avatar-wrapper .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; color: white; flex-shrink: 0;
+        }
+        .message .avatar-wrapper .nickname {
+            font-size: 11px; color: #999;
+            max-width: 50px; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .message .message-bubble {
+            padding: 10px 16px;
+            max-width: 75%; 
+            display: flex; flex-direction: column; gap: 4px;
+            margin-top: 15px;
+        }
+        /* 别人消息气泡 - 白色，左边箭头 */
+        .message.other .message-bubble {
+            background: var(--surface);
+            border-radius: 18px 18px 18px 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+            position: relative;
+        }
+        .message.other .message-bubble::after {
+            content: '';
+            position: absolute; left: -6px; top: 8px;
+            width: 12px; height: 12px;
+            background: var(--surface);
+            transform: rotate(45deg);
+            border-radius: 0 0 0 2px;
+        }
+        /* 自己消息气泡 - 蓝色，右边箭头 */
+        .message.self .message-bubble {
+            background: #5B8DEF;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+            position: relative;
+        }
+        .message.self .message-bubble::after {
+            content: '';
+            position: absolute; right: -6px; top: 8px;
+            width: 12px; height: 12px;
+            background: #5B8DEF;
+            transform: rotate(45deg);
+            border-radius: 0 2px 0 0;
+        }
+        .message .message-content {
+            font-size: 15px; line-height: 1.5; word-break: break-word; overflow-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .message .message-footer {
+            display: none;
+        }
+        .message .message-actions button {
+            background: none; border: none; cursor: pointer; opacity: 0.6;
+            font-size: 13px; padding: 2px 4px;
+        }
+        .message .message-actions button:hover { opacity: 1; }
+        .message .message-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+        .message .message-tags span {
+            background: rgba(0,0,0,0.06); padding: 1px 6px; border-radius: 8px; font-size: 11px;
+        }
+        
+        /* 别人消息：头像在左，气泡在右 */
+        .message.other {
+            align-self: flex-start;
+        }
+        .message.other .avatar-wrapper { order: 1; }
+        .message.other .message-bubble { order: 2; }
+        
+        /* 自己消息：气泡在左，头像在右 */
+        .message.self {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .message.self .avatar-wrapper { order: 1; }
+        .message.self .message-bubble { order: 2; }
+        .message.self .message-bubble {
+            background: #5B8DEF; color: white; border-radius: 18px;
+        }
+        .message.self .message-tags span {
+            background: rgba(255,255,255,0.2); color: white;
+        }
 
         @keyframes slideIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -153,6 +230,7 @@
         .form-group label { display: block; margin-bottom: 5px; font-size: 14px; }
         .form-group input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--text-primary); }
         .btn-primary { background: var(--primary); color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; width: 100%; }
+        .btn-secondary { background: var(--border); color: var(--text-primary); border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; flex: 1; }
 
         /* 表情包选择器 */
         .emoji-picker {
@@ -190,7 +268,7 @@
 <body>
     <!-- 头部 -->
     <header class="header">
-        <h1><i class="fas fa-comment-dots"></i> 匿名留言墙</h1>
+        <h1><i class="fas fa-comment-dots"></i> 匿名实时聊天室</h1>
         <div class="header-actions">
             <button class="icon-btn" id="themeToggle" title="切换主题"><i class="fas fa-moon"></i></button>
             <button class="icon-btn" id="langToggle" title="切换语言"><i class="fas fa-language"></i></button>
@@ -222,6 +300,7 @@
             <div class="panel-section">
                 <h3>系统状态</h3>
                 <div class="stats-item"><span>在线人数</span> <strong id="onlineCount">0</strong></div>
+                <div class="stats-item"><span>当前话题消息</span> <strong id="topicMessageCount">0</strong></div>
                 <div class="stats-item"><span>总消息数</span> <strong id="totalCount">0</strong></div>
             </div>
         </aside>
@@ -276,6 +355,13 @@
                 <button class="close-btn" onclick="closeModal('profileModal')">&times;</button>
             </div>
             <div class="form-group">
+                <label>头像 emoji</label>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span id="avatarPreview" style="font-size: 32px;">😀</span>
+                    <input type="text" id="profileAvatar" maxlength="5" style="flex: 1;" placeholder="输入emoji或留空">
+                </div>
+            </div>
+            <div class="form-group">
                 <label>昵称</label>
                 <input type="text" id="profileName" maxlength="15">
             </div>
@@ -283,7 +369,10 @@
                 <label>专属颜色</label>
                 <input type="color" id="profileColor" style="padding: 0; height: 40px;">
             </div>
-            <button class="btn-primary" onclick="saveProfile()">保存设置</button>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="saveProfile()">保存设置</button>
+                <button class="btn-secondary" onclick="randomProfile()">🎲 随机身份</button>
+            </div>
         </div>
     </div>
 
@@ -365,7 +454,44 @@
             <div class="settings-item" style="border-bottom: none;">
                 <div>
                     <div class="settings-label">版本信息</div>
-                    <div class="settings-desc">匿名留言墙 v1.0.0</div>
+                    <div class="settings-desc">匿名实时聊天室 v1.0.0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：管理员后台 -->
+    <div class="modal-overlay" id="adminDashboardModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <span class="modal-title">管理员后台</span>
+                <button class="close-btn" onclick="closeModal('adminDashboardModal')">&times;</button>
+            </div>
+            <div style="padding: 15px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div style="background: var(--surface); padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: var(--primary);" id="adminTotalMsg">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">总消息数</div>
+                    </div>
+                    <div style="background: var(--surface); padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: var(--success);" id="adminOnlineUsers">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">在线人数</div>
+                    </div>
+                    <div style="background: var(--surface); padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: var(--warning);" id="adminTopics">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">话题数</div>
+                    </div>
+                    <div style="background: var(--surface); padding: 15px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: var(--info);" id="adminImages">0</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">图片消息</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn-primary" onclick="clearAllMessages()" style="background: var(--danger);">清空所有消息</button>
+                    <button class="btn-primary" onclick="refreshStats()">刷新统计</button>
+                </div>
+                <div style="margin-top: 15px; font-size: 12px; color: var(--text-secondary);">
+                    * 清空消息会删除所有消息但保留话题和设置
                 </div>
             </div>
         </div>
@@ -397,15 +523,23 @@
             const suffix = nameSuffixes[Math.floor(Math.random() * nameSuffixes.length)];
             return prefix + suffix;
         }
+
+        function generateRandomAvatar() {
+            const avatarEmojis = ['😀','😎','🤩','🥳','😸','😺','🦊','🐼','🦁','🐯','🦄','🐲','🌟','✨','💫','🌈','🔥','💥','🎵','🎮','🎲','🎭','🎨','🎯','🏆','👑','💎','🎁','🎀','🌸','🌺','🌻','🍀','🍁','🌙','☀️','🌤️','🎉','🎊','🥰','🤗','😇','🧚','🧜','🧝','🦸','🦹','🧙','🧛','🧟','🧞','🐱','🐰','🦊','🐻','🐨','🐼','🦁','🐯','🦄','🐲','🐸','🐙','🦋','🐝','🦅','🦉','🦜','🦩','🐢','🦎','🐉','🦕','🦑'];
+            return avatarEmojis[Math.floor(Math.random() * avatarEmojis.length)];
+        }
         
         let currentUser = JSON.parse(localStorage.getItem('wall_user')) || {
             id: 'u_' + Math.random().toString(36).substr(2, 9),
             name: generateRandomName(),
+            avatar: generateRandomAvatar(),
             color: '#' + Math.floor(Math.random()*16777215).toString(16)
         };
         
         if (localStorage.getItem('wall_user')) {
             currentUser.name = generateRandomName();
+            currentUser.avatar = generateRandomAvatar();
+            currentUser.color = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
         }
         let currentTopic = '__general__';
         let selectedTag = '';
@@ -418,7 +552,7 @@
         
         const translations = {
             zh: {
-                title: '匿名留言墙 - 增强版',
+                title: '匿名实时聊天室 - 增强版',
                 searchPlaceholder: '搜索消息...',
                 hotTags: '话题',
                 all: '全部',
@@ -428,6 +562,7 @@
                 chat: '闲聊',
                 systemStatus: '系统状态',
                 onlineCount: '在线人数',
+                topicMessages: '当前话题消息',
                 totalMessages: '总消息数',
                 createTopic: '创建话题',
                 topicName: '话题名称',
@@ -443,8 +578,10 @@
                 tag: '标签',
                 customIdentity: '自定义身份',
                 nickname: '昵称',
+                avatar: '头像 emoji',
                 color: '专属颜色',
                 save: '保存设置',
+                randomIdentity: '🎲 随机身份',
                 modifyIdentity: '修改身份',
                 exportData: '导出数据',
                 viewArchive: '查看存档',
@@ -461,7 +598,7 @@
                 clearDataDesc: '删除所有本地缓存的身份信息',
                 clear: '清除',
                 version: '版本信息',
-                versionInfo: '匿名留言墙 v1.0.0',
+                versionInfo: '匿名实时聊天室 v1.0.0',
                 adminMode: '已开启管理员模式（删除按钮可见），请刷新页面或滚动查看',
                 imageTooLarge: '图片大小不能超过 5MB',
                 uploadFailed: '上传失败',
@@ -482,6 +619,7 @@
                 chat: 'Chat',
                 systemStatus: 'System Status',
                 onlineCount: 'Online Users',
+                topicMessages: 'Current Topic Messages',
                 totalMessages: 'Total Messages',
                 createTopic: 'Create Topic',
                 topicName: 'Topic Name',
@@ -497,8 +635,10 @@
                 tag: 'Tag',
                 customIdentity: 'Custom Identity',
                 nickname: 'Nickname',
+                avatar: 'Avatar emoji',
                 color: 'Custom Color',
                 save: 'Save Settings',
+                randomIdentity: '🎲 Random Identity',
                 modifyIdentity: 'Modify Identity',
                 exportData: 'Export Data',
                 viewArchive: 'View Archive',
@@ -534,6 +674,7 @@
             applyLanguage();
             fetchMessages();
             fetchTopics();
+            fetchTotalMessages();
             
             // 加入默认话题
             socket.emit('joinTopic', '__general__');
@@ -555,6 +696,11 @@
             document.getElementById('emojiBtn').addEventListener('click', (e) => {
                 e.stopPropagation();
                 document.getElementById('emojiPicker').classList.toggle('show');
+            });
+
+            document.getElementById('profileAvatar').addEventListener('input', (e) => {
+                const val = e.target.value;
+                document.getElementById('avatarPreview').innerText = val || '😀';
             });
 
             document.addEventListener('click', (e) => {
@@ -629,15 +775,18 @@
             document.getElementById('createTopicBtn').innerHTML = `<i class="fas fa-plus"></i> ${t.createTopicBtn}`;
             document.querySelector('.panel-section:nth-child(3) h3').textContent = t.systemStatus;
             document.querySelectorAll('.stats-item')[0].querySelector('span').textContent = t.onlineCount;
-            document.querySelectorAll('.stats-item')[1].querySelector('span').textContent = t.totalMessages;
+            document.querySelectorAll('.stats-item')[1].querySelector('span').textContent = t.topicMessages;
+            document.querySelectorAll('.stats-item')[2].querySelector('span').textContent = t.totalMessages;
             document.getElementById('messageInput').placeholder = t.messagePlaceholder;
             document.getElementById('emojiBtn').title = t.emoji;
             document.querySelector('.fa-image').parentElement.title = t.image;
             document.querySelector('.fa-hashtag').parentElement.title = t.tag;
             document.querySelector('#profileModal .modal-title').textContent = t.customIdentity;
-            document.querySelectorAll('#profileModal .form-group')[0].querySelector('label').textContent = t.nickname;
-            document.querySelectorAll('#profileModal .form-group')[1].querySelector('label').textContent = t.color;
+            document.querySelectorAll('#profileModal .form-group')[0].querySelector('label').textContent = t.avatar;
+            document.querySelectorAll('#profileModal .form-group')[1].querySelector('label').textContent = t.nickname;
+            document.querySelectorAll('#profileModal .form-group')[2].querySelector('label').textContent = t.color;
             document.querySelector('#profileModal .btn-primary').textContent = t.save;
+            document.querySelector('#profileModal .btn-secondary').textContent = t.randomIdentity;
             document.querySelectorAll('.action-btn')[0].innerHTML = `<i class="fas fa-user-edit"></i> ${t.modifyIdentity}`;
             document.querySelectorAll('.action-btn')[1].innerHTML = `<i class="fas fa-download"></i> ${t.exportData}`;
             document.querySelectorAll('.action-btn')[2].innerHTML = `<i class="fas fa-archive"></i> ${t.viewArchive}`;
@@ -717,7 +866,8 @@
                 span.className = 'tag' + (currentTopic === topic.name ? ' active' : '');
                 span.dataset.topic = topic.name;
                 span.style.borderLeft = '3px solid ' + topic.color;
-                span.innerHTML = `${topic.name} <span style="font-size:10px;opacity:0.7">(${topic.messageCount || 0})</span><span id="topicBadge_${topic.name}" class="topic-badge" style="display:none;background:#ff4757;color:white;font-size:10px;padding:1px 5px;border-radius:10px;margin-left:4px;">0</span>`;
+                let deleteBtn = isAdmin ? `<i class="fas fa-times" style="margin-left:4px;cursor:pointer;color:#ef4444;font-size:10px;" onclick="event.stopPropagation();deleteTopic('${topic.id}','${topic.name}')" title="删除话题"></i>` : '';
+                span.innerHTML = `${topic.name} <span style="font-size:10px;opacity:0.7">(${topic.messageCount || 0})</span>${deleteBtn}<span id="topicBadge_${topic.name}" class="topic-badge" style="display:none;background:#ff4757;color:white;font-size:10px;padding:1px 5px;border-radius:10px;margin-left:4px;">0</span>`;
                 container.appendChild(span);
             });
         }
@@ -773,11 +923,13 @@
 
         function updateProfileUI() {
             document.getElementById('myName').innerText = currentUser.name;
-            document.getElementById('myAvatar').innerText = currentUser.name.charAt(0);
+            document.getElementById('myAvatar').innerText = currentUser.avatar || currentUser.name.charAt(0);
             document.getElementById('myAvatar').style.backgroundColor = currentUser.color;
             document.getElementById('myDesc').innerText = translations[currentLang].defaultName;
             
             document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileAvatar').value = currentUser.avatar || '';
+            document.getElementById('avatarPreview').innerText = currentUser.avatar || currentUser.name.charAt(0);
             document.getElementById('profileColor').value = currentUser.color;
             
             localStorage.setItem('wall_user', JSON.stringify(currentUser));
@@ -798,6 +950,15 @@
             }
         }
 
+        function fetchTotalMessages() {
+            fetch('/api/stats')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('totalCount').innerText = data.totalMessages || 0;
+                })
+                .catch(err => console.error('获取总消息数失败', err));
+        }
+
         function renderMessages(messages) {
             const list = document.getElementById('messagesList');
             list.innerHTML = '';
@@ -805,40 +966,36 @@
                 list.appendChild(createMessageEl(msg));
             });
             list.scrollTop = list.scrollHeight;
+            
+            // 更新当前话题消息数
+            document.getElementById('topicMessageCount').innerText = messages.length;
         }
 
         function createMessageEl(msg) {
             const div = document.createElement('div');
             const isSelf = msg.user.id === currentUser.id;
-            div.className = `message ${isSelf ? 'self' : ''}`;
+            div.className = `message ${isSelf ? 'self' : 'other'}`;
             div.id = `msg_${msg.id}`;
             
             let contentHtml = msg.type === 'image' 
                 ? `<img src="${msg.content}" alt="image" onclick="window.open('${msg.content}')">`
                 : msg.content;
 
-            let topicHtml = msg.topic && msg.topic !== '__general__' 
-                ? `<span style="font-size:11px;color:var(--primary);margin-right:6px;"># ${msg.topic}</span>` : '';
             let tagsHtml = msg.tags && msg.tags.length > 0 
                 ? `<div class="message-tags">${msg.tags.map(t => `<span>#${t}</span>`).join('')}</div>` : '';
 
             let deleteBtn = isAdmin ? `<button onclick="deleteMessage('${msg.id}')"><i class="fas fa-trash"></i></button>` : '';
 
+            const avatarChar = msg.user.avatar || msg.user.name.charAt(0);
+
             div.innerHTML = `
-                <div class="message-header">
-                    <div class="message-user">
-                        <div class="avatar" style="background: ${msg.user.color}">${msg.user.name.charAt(0)}</div>
-                        <span class="message-name">${topicHtml}${msg.user.name}</span>
-                    </div>
-                    <span class="message-time">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                <div class="avatar-wrapper">
+                    <span class="nickname">${msg.user.name}</span>
+                    <div class="avatar" style="background: ${msg.user.color};">${avatarChar}</div>
                 </div>
-                <div class="message-content">${contentHtml}</div>
-                ${tagsHtml}
-                <div class="message-footer">
-                    <div class="message-actions">
-                        <button onclick="likeMessage('${msg.id}')"><i class="fas fa-heart"></i> <span id="like_${msg.id}">${msg.likes}</span></button>
-                        ${deleteBtn}
-                    </div>
+                <div class="message-bubble">
+                    <div class="message-content">${contentHtml}</div>
+                    ${tagsHtml}
                 </div>
             `;
             return div;
@@ -914,6 +1071,10 @@
                 list.scrollTop = list.scrollHeight;
             }
             
+            // 更新当前话题消息数
+            const topicCount = document.getElementById('topicMessageCount');
+            topicCount.innerText = parseInt(topicCount.innerText) + 1;
+            
             if (notifications && document.hidden) {
                 if ('Notification' in window && Notification.permission === 'granted') {
                     new Notification(`话题 #${msg.topic || '大厅'} 新消息`, {
@@ -956,6 +1117,12 @@
             if (msgEl) msgEl.remove();
         });
 
+        socket.on('messagesCleared', () => {
+            document.getElementById('messagesList').innerHTML = '';
+            document.getElementById('topicMessageCount').innerText = '0';
+            document.getElementById('totalCount').innerText = '0';
+        });
+
         socket.on('error', (data) => alert(data.message));
 
         // 交互功能
@@ -987,23 +1154,98 @@
             }
         }
 
+        async function deleteTopic(id, name) {
+            const t = translations[currentLang];
+            if (!confirm(`确定删除话题 "${name}" 吗？该话题下的所有消息将被保留但无法再访问。`)) return;
+            try {
+                const res = await fetch(`/api/topics/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'x-admin-password': adminPass }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    fetchTopics();
+                    if (currentTopic === name) {
+                        currentTopic = '__general__';
+                        updateTopicDisplay();
+                        fetchMessages();
+                        socket.emit('joinTopic', '__general__');
+                    }
+                } else {
+                    alert(data.error);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
         // 模态框操作
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
         
         function saveProfile() {
             currentUser.name = document.getElementById('profileName').value || generateRandomName();
+            currentUser.avatar = document.getElementById('profileAvatar').value || generateRandomAvatar();
             currentUser.color = document.getElementById('profileColor').value;
             updateProfileUI();
             closeModal('profileModal');
         }
 
+        function randomProfile() {
+            const randomName = generateRandomName();
+            const randomAvatar = generateRandomAvatar();
+            const randomColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            document.getElementById('profileName').value = randomName;
+            document.getElementById('profileAvatar').value = randomAvatar;
+            document.getElementById('profileColor').value = randomColor;
+        }
+
         function loginAdmin() {
             adminPass = document.getElementById('adminPassword').value;
-            isAdmin = true; // 简化处理，实际应发请求验证
+            isAdmin = true;
             closeModal('adminModal');
-            alert('已开启管理员模式（删除按钮可见），请刷新页面或滚动查看');
-            fetchMessages(); // 重新渲染以显示删除按钮
+            openModal('adminDashboardModal');
+            refreshStats();
+            fetchMessages();
+            fetchTopics();
+        }
+
+        function refreshStats() {
+            fetch('/api/stats')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('adminTotalMsg').innerText = data.totalMessages || 0;
+                    document.getElementById('adminOnlineUsers').innerText = data.activeUsers || 0;
+                    document.getElementById('adminImages').innerText = data.imageMessages || 0;
+                });
+            fetch('/api/topics')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('adminTopics').innerText = (data.data || data).length || 0;
+                });
+        }
+
+        async function clearAllMessages() {
+            if (!confirm('确定要清空所有消息吗？此操作不可恢复！')) return;
+            if (!confirm('再次确认：删除所有消息？')) return;
+            try {
+                const res = await fetch('/api/clearAll', {
+                    method: 'POST',
+                    headers: { 'x-admin-password': adminPass }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('所有消息已清空');
+                    refreshStats();
+                    fetchMessages();
+                    fetchTotalMessages();
+                } else {
+                    alert(data.error || '操作失败');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('操作失败');
+            }
         }
 
         function exportMessages() {

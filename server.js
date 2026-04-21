@@ -13,11 +13,23 @@ const morgan = require('morgan');
 // 加载配置
 const configPath = path.join(__dirname, 'config.json');
 let config = {};
+const defaultConfig = {
+    server: { port: 3109, maxFileSize: 5242880, messageLimit: 1000, cleanupInterval: 3600000 },
+    security: { adminPassword: '123456', rateLimit: { windowMs: 60000, maxRequests: 30 }, sensitiveWords: [] },
+    features: { imageUpload: true, emojiSupport: true, searchEnabled: true, exportEnabled: true, archiveEnabled: true },
+    i18n: { defaultLanguage: 'zh', supportedLanguages: ['zh', 'en'] }
+};
+
 if (fs.existsSync(configPath)) {
-    config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    try {
+        config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    } catch (e) {
+        console.log('config.json 解析失败，使用默认配置');
+        config = defaultConfig;
+    }
 } else {
-    console.error('config.json not found!');
-    process.exit(1);
+    console.log('config.json 不存在，使用默认配置');
+    config = defaultConfig;
 }
 
 const app = express();
@@ -267,6 +279,14 @@ app.delete('/api/messages/:id', verifyAdmin, (req, res) => {
     } else {
         res.status(404).json({ error: '消息未找到' });
     }
+});
+
+// 清空所有消息
+app.post('/api/clearAll', verifyAdmin, (req, res) => {
+    messages = [];
+    saveData();
+    io.emit('messagesCleared');
+    res.json({ success: true, message: '所有消息已清空' });
 });
 
 // 话题相关 API
